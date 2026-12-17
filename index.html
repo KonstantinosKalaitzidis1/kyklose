@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Κύκλωσε</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="description" content="Κύκλωσε κόκκινες. Μαύρη μέσα = τέλος. Γρήγορο παιχνίδι με ένα δάχτυλο.">
+<meta property="og:title" content="Κύκλωσε">
+<meta property="og:description" content="Κύκλωσε κόκκινες. Μαύρη μέσα = τέλος.">
+<meta name="theme-color" content="#f3ae00">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#ffce3a;--ink:#1b1916;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#f3ae00;color:var(--ink);font:700 18px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+main{position:relative;height:100%;max-width:min(560px,calc((100dvh - 84px)/.95));margin:auto;overflow:hidden;display:grid;grid-template-rows:84px minmax(0,1fr)}
+header{position:relative;background:#f3ae00;display:grid;place-items:center;padding:0 56px;text-align:center}
+canvas{background:var(--bg);width:100%;height:100%;display:block;cursor:crosshair}
+#score{font-size:60px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#tip{font-size:20px;text-wrap:balance}
+#end p{padding:0 16px}
+#sound{position:absolute;top:18px;right:4px;width:48px;height:48px;border:0;background:none;color:var(--ink);cursor:pointer;padding:12px}
+#sound svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#sound[aria-pressed=false] .on,#sound[aria-pressed=true] .off{display:none}
+#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:#ffce3aeb}
+#end b{font-size:min(112px,21vw);line-height:.95;font-weight:800;font-variant-numeric:tabular-nums}
+#end p{margin:0;font-size:22px;background:none}
+#intro{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(26px,4vh);padding:16px;text-align:center;background:repeating-conic-gradient(from 8deg at 50% 38%,#ffce3a 0 10deg,#ffd75c 10deg 20deg)}
+body:has(#intro:not([hidden])) main{max-width:560px}
+#intro img{width:100%;height:auto;max-width:min(330px,52vh)}#intro p{margin:0;font-size:22px;text-wrap:balance}
+#end img{width:min(170px,28vh);height:auto}
+#go,#again{font:800 24px system-ui,sans-serif;min-height:64px;padding:0 40px;margin-top:10px;border:0;border-radius:99px;background:#dc2a20;color:#fff;cursor:pointer}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="game">
+  <header><div id="score">0</div><div id="tip">Κύκλωσε κόκκινες. Μαύρη μέσα = τέλος.</div>
+  <button id="sound" aria-label="Ήχος" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M17 9a4 4 0 0 1 0 6"/><path class="off" d="M17 9l4 6M21 9l-4 6"/></svg></button></header>
+  <canvas id="view" role="img" aria-label="Κόκκινες μπάλες και κινούμενες μαύρες"></canvas>
+  <div id="end" hidden><img src="logo.svg" alt=""><p id="why"></p><b id="final"></b><p id="record"></p><button id="again">Πάμε ξανά</button></div>
+  <div id="intro"><img src="logo.svg" alt="Κύκλωσε" width="1116" height="660"><p>Κύκλωσε κόκκινες.<br>Μαύρη μέσα = τέλος.</p><button id="go">Πάμε</button><p id="best"></p></div>
+</main>
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), L = window.LOOP, KEY = 'kyklose-1';
+const INK = '#1b1916', COLOUR = { red: '#dc2a20', black: '#1b1916', x2: '#1769e0', x3: '#8a1fb5', flip: '#0b8f86', bolt: '#fff' }, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const view = $('view'), pen = view.getContext('2d');
+
+// Storage may be missing or blocked; the game still works without it.
+let store = { record: 0, sound: true, runs: [], met: {} };
+try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+
+let game, scale = 1, path = null, finger = null, playing = false, used = 0, still = 0, pops = [], words = [], slow = 0, rays = [], bits = [], shown = 0, last = 0, ended = 0, begun = 0, inLoop = 0, ticked = 0, lure = null, beat = 0;
+
+function size() {
+  const r = view.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  view.width = r.width * dpr; view.height = r.height * dpr; scale = view.width / L.W;
+  if (game) { game.height = Math.max(900, view.height / scale); L.step(game, 0); }
+}
+
+function start() {
+  game = L.newGame(Math.max(900, view.height / scale));
+  path = null; pops = []; words = []; bits = []; rays = []; slow = 0; shown = 0; begun = 0;
+  $('end').hidden = true; $('score').textContent = 0;
+  $('tip').textContent = 'Κύκλωσε κόκκινες. Μαύρη μέσα = τέλος.'; hint(store.runs.length < 3);
+}
+
+// The first few runs show the rule where the score will be.
+function hint(on) { $('tip').hidden = !on; $('score').hidden = on; }
+
+// Sound: a soft marimba in C major with a short echo. Each dot caught climbs the scale.
+let audio, out;
+function ready() {
+  if (!store.sound) return false;
+  try {
+    if (!audio) {
+      audio = new AudioContext(); out = audio.createGain(); out.gain.value = .55;
+      const echo = audio.createDelay(), back = audio.createGain(), soft = audio.createBiquadFilter(), limit = audio.createDynamicsCompressor();
+      echo.delayTime.value = .16; back.gain.value = .24; soft.type = 'lowpass'; soft.frequency.value = 2600;
+      out.connect(limit); out.connect(echo); echo.connect(soft).connect(back); back.connect(echo); back.connect(limit); limit.connect(audio.destination);
+    }
+    audio.resume(); return true;
+  } catch { return false; }
+}
+
+function tone(pitch, delay, length, loud, type = 'sine', to = pitch) {
+  if (!ready() || audio.state !== 'running') return; // notes never pile up while sound is blocked
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + delay;
+  o.type = type; o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(to, t + length);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(loud, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + length);
+  o.connect(g).connect(out); o.start(t); o.stop(t + length + .02);
+}
+const step = n => 523.25 * 2 ** ((SCALE[n % 5] + 12 * Math.floor(n / 5)) / 12);
+function pluck(n, delay = 0, loud = .3) { tone(step(n), delay, .34, loud); tone(step(n) * 4, delay, .07, loud * .3); }
+function bell(n, delay = 0, loud = .2) { tone(step(n) * 2, delay, .8, loud); tone(step(n) * 5.4, delay, .35, loud * .25); }
+const SCALE = [0, 2, 4, 7, 9];
+
+// Closes the line. Nothing happens if it is empty.
+function close() {
+  const p = path, blacks = game.dots.filter(d => d.kind === 'black').map(d => ({ x: d.x, y: d.y })); path = null;
+  const r = L.play(game, p);
+  if (!r) return;
+  const cx = r.caught.reduce((s, d) => s + d.x, 0) / r.caught.length, cy = r.caught.reduce((s, d) => s + d.y, 0) / r.caught.length;
+  if (r.black) return lose(p, r);
+  r.caught.forEach((d, i) => { pops.push({ ...d, cx, cy, t: -i * .045 }); if (d.kind === 'red') pluck(Math.min(i, 14), i * .05); else bell(Math.min(i, 9), i * .05); });
+  words.push({ text: '+' + show(r.points), x: Math.min(820, Math.max(180, cx)), y: Math.max(260, cy), t: 0, big: Math.min(230, 100 + r.reds * 14) });
+  if (r.times >= 9) jackpot(r, cx, cy);
+  if (r.bolt) {
+    const b = r.caught.find(d => d.kind === 'bolt');
+    rays = blacks.map(to => ({ from: b, to, t: 0 })); slow = .6;
+    words.push({ text: 'ΚΕΡΑΥΝΟΣ!', x: 500, y: game.height * .3, t: -.05, big: 150, tint: '#b07a00' });
+    tone(1900, 0, .3, .14, 'sawtooth', 140); for (let i = 0; i < 8; i++) bell(i, .12 + i * .04, .14);
+  }
+  hint(false);
+  if (L.hunt(game)) meet('hunt', 'Οι μαύρες σε κυνηγάνε! Κλείσε γρήγορα.');
+  if (store.met.hunt && game.loops > 2 && game.dots.some(d => d.kind === 'flip')) meet('flip', 'Κλείσε όταν δείχνει ×10, όχι μαύρη!');
+  if (game.dots.some(d => d.kind === 'bolt')) meet('bolt', 'Ο κεραυνός κάνει τις μαύρες κόκκινες!');
+}
+
+// Each special ball is explained once, the first time it appears.
+function meet(kind, text) {
+  if (store.met[kind]) return;
+  store.met[kind] = 1; save(); $('tip').textContent = text; hint(true);
+}
+
+const show = n => Math.round(n).toLocaleString('el-GR');
+
+// Two or more big multipliers at once: the celebration grows with the real win.
+function jackpot(r, x, y) {
+  const level = Math.min(4, Math.round(Math.log(r.times) / Math.log(3)));
+  words.push({ text: (level > 2 ? 'ΤΡΕΛΟ ' : '') + '×' + r.times, x: 500, y: game.height * .32, t: -.12, big: level > 2 ? (r.times > 99 ? 142 : 158) : 210, tint: COLOUR.x3 });
+  slow = .35 + level * .12;
+  for (let i = 0; i < (calm ? 0 : level * 9); i++) {
+    const a = Math.random() * 6.28, v = 180 + Math.random() * 260;
+    bits.push({ x, y, dx: Math.cos(a) * v, dy: Math.sin(a) * v, t: 0, r: 8 + Math.random() * 14, c: ['#dc2a20', '#1769e0', '#8a1fb5', '#fff'][i % 4] });
+  }
+  for (let i = 0; i < level * 4; i++) bell(i % 10, .35 + i * .07, .16);
+  [0, 2, 3].forEach(n => tone(step(n) / 2, .35, 1.1, .14, 'triangle'));
+}
+
+function lose(p, r) {
+  ended = performance.now();
+  game.trap = { path: p, dots: r.caught.filter(d => d.kind === 'black' || d.kind === 'flip') };
+  tone(220, 0, .5, .4, 'triangle', 82); tone(165, .13, .6, .3, 'triangle', 62);
+  const old = store.record, fresh = game.score > old;
+  store.runs.push({ score: game.score, loops: game.loops, best: game.best, seconds: Math.round((Date.now() - begun) / 1000), at: Date.now() });
+  store.runs = store.runs.slice(-200); store.record = Math.max(old, game.score); save();
+  setTimeout(() => {
+    
+    const real = r.caught.some(d => d.kind === 'black');
+    $('why').textContent = (real ? 'Έπιασες μαύρη!' : 'Το ×10 έγινε μαύρη!') + (r.worth > 8 ? ` Ο κύκλος άξιζε ${show(r.worth)}.` : ''); $('final').textContent = show(game.score);
+    $('record').textContent = fresh && old ? `Νέο ρεκόρ! Πριν ${show(old)}.` : fresh ? 'Το πρώτο σου ρεκόρ.' : `Ρεκόρ: ${show(old)}`;
+    $('end').hidden = false; $('again').focus({ preventScroll: true });
+  }, 750);
+}
+
+const at = e => { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * L.W, y: (e.clientY - r.top) / r.width * L.W }; };
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+document.onpointerdown = e => {
+  ready();
+  if (!playing || path || game.over || e.button || e.target.closest('button')) return;
+  finger = e.pointerId; path = [at(e)]; used = 0; still = 0; begun ||= Date.now();
+};
+document.onpointermove = e => {
+  if (!path || e.pointerId !== finger) return;
+  const many = e.getCoalescedEvents?.() || [];
+  for (const ev of many.length ? many : [e]) {
+    const p = at(ev), step = far(p, path.at(-1));
+    if (step < 7) continue;
+    path.push(p); used += step; still = 0;
+    // Meeting the start, or running out of line, closes the loop at once.
+    if (used > 260 && far(p, path[0]) < 42 || used > L.INK) return close();
+  }
+};
+document.onpointerup = e => { ready(); if (path && e.pointerId === finger) close(); };
+document.onpointercancel = e => { if (e.pointerId === finger) path = null; };
+// Leaving the app drops an open line, so no one loses while away.
+document.addEventListener('visibilitychange', () => { if (document.hidden) { path = null; audio?.suspend?.(); } else if (store.sound) audio?.resume?.(); });
+$('again').onclick = start;
+$('go').onclick = () => { $('intro').hidden = true; playing = true; start(); if (ready()) audio.resume().then(() => [0, 2, 4].forEach((n, i) => pluck(n, i * .07))); };
+if (store.record) $('best').textContent = 'Ρεκόρ: ' + store.record.toLocaleString('el-GR');
+$('sound').setAttribute('aria-pressed', store.sound);
+$('sound').onclick = () => { store.sound = !store.sound; $('sound').setAttribute('aria-pressed', store.sound); save(); pluck(2); };
+
+// Red balls have a face: happy when held, scared when a black is in with them.
+function face(x, y, r, mood) {
+  pen.fillStyle = '#fff'; pen.beginPath(); pen.arc(x - r * .34, y - r * .18, r * .24, 0, 7); pen.arc(x + r * .34, y - r * .18, r * .24, 0, 7); pen.fill();
+  pen.fillStyle = INK; pen.beginPath(); pen.arc(x - r * .32, y - r * .15, r * .12, 0, 7); pen.arc(x + r * .32, y - r * .15, r * .12, 0, 7); pen.fill();
+  pen.beginPath();
+  if (mood === 'happy') { pen.fillStyle = '#fff'; pen.arc(x, y + r * .2, r * .42, 0, Math.PI); pen.fill(); }
+  else if (mood === 'scared') { pen.arc(x, y + r * .45, r * .18, 0, 7); pen.fill(); }
+  else { pen.strokeStyle = INK; pen.lineWidth = r * .12; pen.lineCap = 'round'; pen.arc(x, y + r * .12, r * .34, .5, Math.PI - .5); pen.stroke(); }
+}
+
+function ball(d, r, x = d.x, y = d.y, mood = '') {
+  const black = d.kind === 'black' || d.kind === 'flip' && L.flipIsBlack(game);
+  pen.fillStyle = black ? INK : COLOUR[d.kind];
+  if (d.kind === 'flip') r *= 1.15;
+  pen.beginPath(); pen.arc(x, y, Math.max(0, r), 0, 7); pen.fill();
+  const angry = L.hunts(game, d, lure);
+  if (d.kind === 'flip' || angry) { pen.strokeStyle = angry ? '#dc2a20' : '#fff'; pen.lineWidth = r * (angry ? .24 : .16); pen.stroke(); }
+  if (black) {
+    const k = r * .34; pen.strokeStyle = angry ? '#ff4a3d' : '#ffce3a'; pen.lineWidth = r * .24; pen.lineCap = 'round';
+    pen.beginPath(); pen.moveTo(x - k, y - k); pen.lineTo(x + k, y + k); pen.moveTo(x + k, y - k); pen.lineTo(x - k, y + k); pen.stroke();
+  } else if (d.kind === 'red') face(x, y, r, mood);
+  else if (d.kind === 'bolt') {
+    pen.fillStyle = '#f3a000'; pen.strokeStyle = INK; pen.lineWidth = r * .1; pen.lineJoin = 'round';
+    trace([[.14, -.72], [-.44, .1], [-.06, .1], [-.16, .72], [.46, -.16], [.06, -.16]].map(([a, b]) => ({ x: x + a * r, y: y + b * r })), true); pen.fill(); pen.stroke();
+  } else {
+    pen.fillStyle = '#fff'; pen.font = `800 ${r * (d.kind === 'flip' ? .82 : 1)}px system-ui,sans-serif`; pen.textAlign = 'center'; pen.textBaseline = 'middle';
+    pen.fillText({ x2: '×2', x3: '×3', flip: '×10' }[d.kind], x, y + r * .05);
+  }
+}
+
+function label(text, x, y, s, tint) {
+  pen.font = `800 ${s}px system-ui,sans-serif`; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.lineJoin = 'round';
+  pen.lineWidth = s * .16; pen.strokeStyle = '#fff'; pen.strokeText(text, x, y); pen.fillStyle = tint; pen.fillText(text, x, y);
+}
+
+// A heartbeat while a black dot is hunting: faster the closer it gets.
+function danger(now) {
+  const near = Math.min(...game.dots.filter(d => L.hunts(game, d, lure)).map(d => Math.min(...path.map(p => far(p, d)))));
+  if (near === Infinity) return;
+  if (now - beat > 170 + Math.min(near, 300)) { beat = now; tone(78, 0, .12, .5, 'sine', 48); tone(66, .09, .1, .3, 'sine', 44); }
+}
+
+function trace(p, shut) { pen.beginPath(); p.forEach((q, i) => i ? pen.lineTo(q.x, q.y) : pen.moveTo(q.x, q.y)); if (shut) pen.closePath(); }
+
+function frame(now) {
+  const dt = Math.min(now - last, 50) / 1000; last = now;
+  slow = Math.max(0, slow - dt);
+  lure = path && used > 40 ? { x: path.reduce((s, p) => s + p.x, 0) / path.length, y: path.reduce((s, p) => s + p.y, 0) / path.length } : null;
+  if (!game.over) L.step(game, slow ? dt * .3 : dt, lure);
+  danger(now);
+  // A finger held still cannot wait for a better moment.
+  if (path && (still += dt) > 1.2 && used > 60) close();
+  pen.setTransform(scale, 0, 0, scale, 0, 0);
+  pen.clearRect(-60, -60, L.W + 120, game.height + 120);
+
+  const seen = path ? L.look(game, path) : null;
+  // While drawing, each new ball inside gives a quiet rising tick.
+  const held = seen?.caught.length || 0;
+  if (held > inLoop) { if (seen.black) tone(130, 0, .16, .22, 'triangle'); else pluck(Math.min(held, 14), 0, .09); }
+  inLoop = held;
+  const p = path || game.trap?.path;
+  if (p?.length > 1) {
+    const bad = seen ? seen.black : true;
+    trace(p, true); pen.fillStyle = bad ? '#1b191640' : '#ffffff80'; pen.fill();
+    trace(p, !path); pen.strokeStyle = bad ? INK : '#fff'; pen.lineWidth = path ? 5 + 12 * Math.max(0, 1 - used / L.INK) : 15; pen.lineJoin = pen.lineCap = 'round'; pen.stroke();
+  }
+  const top = d => d.kind === 'black' || d.kind === 'flip'; // dangers are drawn last, never hidden
+  for (const d of [...game.dots.filter(d => !top(d)), ...game.dots.filter(top)]) {
+    const grow = Math.min(1, d.age / .25), caught = seen?.caught.includes(d), hit = game.trap?.dots.includes(d);
+    ball(d, L.RADIUS * grow * (caught || L.hunts(game, d, lure) ? 1.22 : hit ? 1.5 + .25 * Math.sin(now / 60) : 1), d.x, d.y, caught ? seen.black ? 'scared' : 'happy' : game.over ? 'scared' : '');
+  }
+  pops = pops.filter(d => (d.t += dt) < .3);
+  for (const d of pops) { const k = Math.max(0, d.t) / .3; ball(d, L.RADIUS * 1.25 * (1 - k * k), d.x + (d.cx - d.x) * k, d.y + (d.cy - d.y) * k, 'happy'); }
+  if (seen && !seen.black && seen.times > 1) { // what the open loop is worth
+    const x = seen.caught.reduce((s, d) => s + d.x, 0) / seen.caught.length, y = seen.caught.reduce((s, d) => s + d.y, 0) / seen.caught.length;
+    label('×' + seen.times, Math.min(850, Math.max(150, x)), Math.max(90, y - 130), 90 + Math.min(seen.times, 27) * 3, seen.times >= 9 ? COLOUR.x3 : INK);
+  }
+  rays = rays.filter(a => (a.t += dt) < .4);
+  for (const { from, to, t } of rays) {
+    pen.globalAlpha = 1 - t / .4; pen.beginPath(); pen.moveTo(from.x, from.y);
+    for (let i = 1; i < 7; i++) pen.lineTo(from.x + (to.x - from.x) * i / 7 + (Math.random() - .5) * 60, from.y + (to.y - from.y) * i / 7 + (Math.random() - .5) * 60);
+    pen.lineTo(to.x, to.y); pen.strokeStyle = '#fff'; pen.lineWidth = 16; pen.lineJoin = 'round'; pen.stroke(); pen.globalAlpha = 1;
+  }
+  bits = bits.filter(b => (b.t += dt) < .6);
+  for (const b of bits) { b.x += b.dx * dt; b.y += b.dy * dt; pen.globalAlpha = 1 - b.t / .6; pen.fillStyle = b.c; pen.beginPath(); pen.arc(b.x, b.y, b.r, 0, 7); pen.fill(); }
+  pen.globalAlpha = 1;
+  words = words.filter(w => (w.t += dt) < 1);
+  for (const w of words) {
+    if (w.t < 0) continue;
+    pen.globalAlpha = Math.min(1, (1 - w.t) * 3);
+    label(w.text, w.x, w.y - w.t * 60, w.big * Math.min(1, .5 + w.t * 5), w.tint || INK);
+    pen.globalAlpha = 1;
+  }
+  if (!store.runs.length && !game.loops && !path && !game.over && playing) demo(now);
+  if (shown < game.score) { shown = Math.min(game.score, shown + Math.max(1, (game.score - shown) * dt * 9)); $('score').textContent = show(shown); if (now - ticked > 70) { ticked = now; tone(1046, 0, .03, .05); } }
+  requestAnimationFrame(frame);
+}
+
+// Before the first loop ever, a line shows the gesture round the nearest red.
+let guide = null;
+function demo(now) {
+  const k = now / 1000 % 2.2 / 1.5;
+  if (!guide || !game.dots.includes(guide) || k < .02) guide = game.dots.filter(d => d.kind === 'red' && !game.dots.some(b => b.kind === 'black' && far(b, d) < 230)).sort((a, b) => Math.hypot(a.x - 500, a.y - game.height / 2) - Math.hypot(b.x - 500, b.y - game.height / 2))[0];
+  if (k > 1.3 || !guide) return;
+  pen.beginPath(); pen.arc(guide.x, guide.y, 105, -1.6, -1.6 + Math.min(1, k) * 6.28); pen.strokeStyle = '#fff'; pen.lineWidth = 15; pen.lineCap = 'round'; pen.stroke();
+}
+
+new ResizeObserver(size).observe(view);
+size(); start(); requestAnimationFrame(t => { last = t; frame(t); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
