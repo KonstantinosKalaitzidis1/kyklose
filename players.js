@@ -3,7 +3,7 @@
   'use strict';
   const HOME = 'https://konstantinoskalaitzidis1.github.io/kyklose/';
   const TITLES = [[0, 'Πρωτάρης'], [100, 'Παίκτης'], [300, 'Μάστορας'], [800, 'Άσος'], [2000, 'Θρύλος'], [6000, 'Αφεντικό']];
-  const FACES = 6, TOP = 1e7, MOST = 50;
+  const FACES = 6, TOP = 1e7, MOST = 50, SHARED = 15;
 
   // Names arrive through links, so they are cut and cleaned before use.
   const clean = s => [...String(s ?? '').replace(/[\p{C}<>]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 12).join('').trim();
@@ -14,12 +14,26 @@
     return { name: TITLES[i][1], next: next && { name: next[1], left: next[0] - score } };
   }
 
-  const link = me => HOME + '#' + new URLSearchParams({ id: me.id, n: me.name, f: me.face, s: me.score });
+  // The link carries the sender first and then the best of the others they know,
+  // so one link in a group chat brings the whole table along.
+  const link = (me, rivals = []) => {
+    const q = new URLSearchParams({ id: me.id, n: me.name, f: me.face, s: me.score });
+    for (const r of [...rivals].sort((a, b) => b.score - a.score).slice(0, SHARED)) q.append('r', [r.id, r.face, r.score, r.name].join('.'));
+    return HOME + '#' + q;
+  };
 
+  function player(id, n, f, s) {
+    const name = clean(n), score = whole(s, TOP);
+    return /^[a-z0-9]{6,12}$/.test(id ?? '') && name && score ? { id, name, score, face: whole(f, FACES - 1) ?? 0 } : null;
+  }
+
+  // Everyone in a link, sender first; empty if the link is not a challenge.
   function read(hash) {
     const q = new URLSearchParams(String(hash).replace(/^#/, ''));
-    const id = q.get('id'), name = clean(q.get('n')), score = whole(q.get('s'), TOP), face = whole(q.get('f'), FACES - 1);
-    return /^[a-z0-9]{6,12}$/.test(id ?? '') && name && score ? { id, name, score, face: face ?? 0 } : null;
+    const first = player(q.get('id'), q.get('n'), q.get('f'), q.get('s'));
+    if (!first) return [];
+    const rest = q.getAll('r').slice(0, SHARED).map(t => { const [id, f, s, ...n] = t.split('.'); return player(id, n.join('.'), f, s); });
+    return [first, ...rest.filter(Boolean)];
   }
 
   // A rival keeps the best score seen; an older link never lowers it.
