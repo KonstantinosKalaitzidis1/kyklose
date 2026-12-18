@@ -7,12 +7,13 @@
   "colors": {
     "primary": "#c2304f",
     "secondary": "#3b2a5c",
-    "background": "#ffc9a3",
+    "background": "#8fd6dc",
     "target": "#c2304f",
     "x2": "#0b6e78",
     "x3": "#5f3dc4",
     "x10": "#2b6b3f"
   },
+  "art": { "target": ["captain.svg", "sunhat.svg", "shades.svg", "curls.svg", "cap.svg"], "x2": "stamp.svg", "x3": "stamp.svg", "x10": "stamp.svg" },
   "message": { "el": "Επόμενη στάση: νησί. Εσύ διαλέγεις ποιο.", "en": "Next stop: an island. You pick which one." },
   "website": "https://konstantinoskalaitzidis1.github.io/kyklose/preview.html?brand=airline",
   "challenge": {

@@ -63,6 +63,17 @@
       balls: { red: ball(raw.target, '#dc2a20'), x2: ball(raw.x2, '#1769e0'), x3: ball(raw.x3, '#8a1fb5'), flip: ball(raw.x10, '#0b8f86') } };
   }
 
+  // How strongly a background image may show: as much as possible while practically every
+  // pixel stays clearly lighter than the balls and darker than the white line.
+  function strength(k, pixels) {
+    const low = Math.max(.3, ...Object.values(k.balls).map(b => (light(b) + .05) * 2 - .05));
+    for (let s = .6; s > .15; s -= .05) {
+      const bad = pixels.filter(p => { const l = light(mix(k.bg, p, s)); return l < low || l > .74; }).length;
+      if (bad <= pixels.length * .01) return +s.toFixed(2);
+    }
+    return .15;
+  }
+
   // ?brand=name &embed=true &lang=en
   function read(search) {
     const q = new URLSearchParams(search), id = q.get('brand') ?? '', lang = q.get('lang');
@@ -81,7 +92,7 @@
     const lang = wanted || (Object.hasOwn(TEXT, raw.lang ?? '') ? raw.lang : 'el'), base = `brands/${id}/`;
     const say = (v, most) => { if (v && typeof v === 'object') v = v[lang] ?? v.el ?? v.en; return typeof v === 'string' ? [...v.trim()].slice(0, most).join('') : ''; };
     const c = raw.challenge;
-    return { id, lang, name: say(raw.name, 40) || id, title: say(raw.title, 40), logo: file(raw.logo, base), image: file(raw.backgroundImage, base), colours: palette(raw.colors), ownBalls: HEX.test(raw.colors?.target ?? ''),
+    return { id, lang, name: say(raw.name, 40) || id, title: say(raw.title, 40), logo: file(raw.logo, base), image: file(raw.backgroundImage, base), art: Object.fromEntries(['target', 'x2', 'x3', 'x10'].map(n => [n, [raw.art?.[n] ?? []].flat().slice(0, 8).map(v => file(v, base)).filter(Boolean)])), colours: palette(raw.colors), ownBalls: HEX.test(raw.colors?.target ?? ''),
       message: say(raw.message, 160), website: url(raw.website),
       challenge: c && typeof c === 'object' ? { title: say(c.title, 60), description: say(c.description, 200), prize: say(c.prize, 120), start: day(c.start), end: day(c.end), weekly: c.weekly === true, terms: url(c.terms), contact: url(c.contact, true) } : null };
   }
@@ -116,7 +127,7 @@
   // Height that suits a frame of this width: the shape of a phone, never wider than the board.
   const height = width => Math.round(Math.max(560, Math.min(width, 480) * 1.5 + 84));
 
-  const api = { TEXT, read, tidy, palette, period, when, load, height, contrast, light };
+  const api = { TEXT, read, tidy, palette, strength, period, when, load, height, contrast, light };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BRAND = api;
 })(typeof self !== 'undefined' ? self : this);

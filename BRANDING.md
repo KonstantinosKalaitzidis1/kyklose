@@ -35,6 +35,8 @@ Every field is optional. Any text can be a plain string or `{ "el": "…", "en":
 | `colors.background` | Playing area |
 | `colors.target` | The smiling balls |
 | `colors.x2`, `colors.x3`, `colors.x10` | Multiplier balls |
+| `art.target` | Optional pictures for the smiling balls: up to 8 file names, handed out in turn. The face is drawn on top |
+| `art.x2`, `art.x3`, `art.x10` | Optional picture under the number. Keep the middle plain |
 | `message` | Promotional line after each round |
 | `website` | Company link after each round (`https` only) |
 | `challenge.title`, `challenge.description`, `challenge.prize` | Challenge card on the start screen |
@@ -50,7 +52,8 @@ Colours are written as `#rrggbb`. To run without a challenge, delete the `challe
 - Rules, speeds, sizes, ball positions and points.
 - The black balls. They stay black with a yellow ×, so danger looks the same in every edition.
 - Readability. A colour that is too light or too dark is adjusted until balls, line and text stand out. A white background, for example, becomes light grey.
-- The background image, which is always shown faded behind the board.
+- The background image is faded automatically, just enough for balls and line to stand out. Calm images in mid-light tones show best.
+- Ball pictures are cut to the same circle as every other ball, with a rim in the ball colour.
 
 ## Put the game in a website
 
