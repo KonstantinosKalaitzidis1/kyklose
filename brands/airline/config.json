@@ -3,7 +3,7 @@
   "lang": "el",
   "title": { "el": "Γέμισε την πτήση", "en": "Fill the Flight" },
   "logo": "logo.svg",
-  "backgroundImage": "background.svg",
+  "backgroundImage": "islands.svg",
   "colors": {
     "primary": "#c2304f",
     "secondary": "#3b2a5c",

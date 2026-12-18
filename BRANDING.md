@@ -18,6 +18,8 @@ One game, many editions. The rules live in `engine.js` and are the same for ever
 3. Edit `config.json`.
 4. Commit and push to `main`. The edition is live in one or two minutes at `?brand=client1`.
 
+When you replace a picture later, give the new file a new name. Browsers keep the old one for a while.
+
 If the folder is missing or `config.json` is not valid JSON, the public game opens instead and the browser console says why.
 
 ## config.json
