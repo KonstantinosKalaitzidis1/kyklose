@@ -12,27 +12,27 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--bg:#ffce3a;--ink:#1b1916;color-scheme:light}
+:root{--bg:#ffce3a;--ray:#ffd75c;--veil:#ffce3aeb;--frame:#f3ae00;--on-frame:#1b1916;--main:#dc2a20;--on-main:#fff;--ink:#1b1916;color-scheme:light}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:#f3ae00;color:var(--ink);font:700 18px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body{margin:0;background:var(--frame);color:var(--ink);font:700 18px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 main{position:relative;height:100%;max-width:min(560px,calc((100dvh - 84px)/.95));margin:auto;overflow:hidden;display:grid;grid-template-rows:84px minmax(0,1fr)}
-header{position:relative;background:#f3ae00;display:grid;place-items:center;padding:0 56px;text-align:center}
+header{position:relative;background:var(--frame);color:var(--on-frame);display:grid;place-items:center;padding:0 56px;text-align:center}
 canvas{background:var(--bg);width:100%;height:100%;display:block;cursor:crosshair}
 #score{font-size:60px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
 #tip{font-size:20px;text-wrap:balance}
 #end p{padding:0 16px}
-#sound{position:absolute;top:18px;right:4px;width:48px;height:48px;border:0;background:none;color:var(--ink);cursor:pointer;padding:12px}
+#sound{position:absolute;top:18px;right:4px;width:48px;height:48px;border:0;background:none;color:inherit;cursor:pointer;padding:12px}
 #sound svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #sound[aria-pressed=false] .on,#sound[aria-pressed=true] .off{display:none}
-#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:#ffce3aeb}
+#end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:var(--veil)}
 #end b{font-size:min(112px,21vw);line-height:.95;font-weight:800;font-variant-numeric:tabular-nums}
 #end p{margin:0;font-size:22px;background:none}
-#intro{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(26px,4vh);padding:16px;text-align:center;background:repeating-conic-gradient(from 8deg at 50% 38%,#ffce3a 0 10deg,#ffd75c 10deg 20deg)}
+#intro{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(26px,4vh);padding:16px;text-align:center;background:repeating-conic-gradient(from 8deg at 50% 38%,var(--bg) 0 10deg,var(--ray) 10deg 20deg)}
 body:has(#intro:not([hidden])) main{max-width:560px}
 #intro img{width:100%;height:auto;max-width:min(330px,52vh)}#intro p{margin:0;font-size:22px;text-wrap:balance}
 #end img{width:min(170px,28vh);height:auto}
-#go,#again{font:800 24px system-ui,sans-serif;min-height:64px;padding:0 40px;margin-top:10px;border:0;border-radius:99px;background:#dc2a20;color:#fff;cursor:pointer}
+#go,#again{font:800 24px system-ui,sans-serif;min-height:64px;padding:0 40px;margin-top:10px;border:0;border-radius:99px;background:var(--main);color:var(--on-main);cursor:pointer}
 button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
 .line{border:3px solid var(--ink);background:#fff;color:var(--ink);font:800 19px system-ui,sans-serif;min-height:52px;padding:0 24px;border-radius:99px;cursor:pointer}
 .card{max-width:calc(100% - 16px);display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 20px 4px 8px;text-align:left;font-size:17px;line-height:1.2}
@@ -51,38 +51,60 @@ dialog h2{margin:0 48px 14px 0;font-size:26px;line-height:1.2}dialog p{margin:10
 label{display:block;font-size:16px}
 #name{display:block;width:100%;margin-top:6px;padding:12px 16px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font:700 20px system-ui,sans-serif;user-select:text;-webkit-user-select:text}
 #faces{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0}
-#faces button{padding:3px;min-height:48px;border:3px solid transparent;border-radius:16px;background:none;cursor:pointer}#faces [aria-pressed=true]{border-color:var(--ink);background:#ffce3a}
+#faces button{padding:3px;min-height:48px;border:3px solid transparent;border-radius:16px;background:none;cursor:pointer}#faces [aria-pressed=true]{border-color:var(--ink);background:var(--bg)}
 #faces svg{display:block;width:100%}
 #table{list-style:none;margin:14px 0;padding:0}
 #table li{display:grid;grid-template-columns:32px 42px minmax(0,1fr) auto 36px;align-items:center;gap:6px;min-height:54px;padding:4px 0 4px 10px;border-radius:16px}
-#table li.me{background:#ffce3a}#table svg{width:42px;height:42px;display:block}#table b{font-size:21px;font-variant-numeric:tabular-nums}
+#table li.me{background:var(--bg)}#table svg{width:42px;height:42px;display:block}#table b{font-size:21px;font-variant-numeric:tabular-nums}
 #table li>span:nth-child(3){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
 #table button{width:36px;height:48px;border:0;background:none;color:#6b6250;font:700 20px system-ui,sans-serif;cursor:pointer}
-#send{width:100%;background:#dc2a20;color:#fff;border-color:#dc2a20;min-height:58px}
+#send{width:100%;background:var(--main);color:var(--on-main);border-color:var(--main);min-height:58px}
 #name:focus-visible{outline:4px solid #1769e0;outline-offset:1px}
 @media (max-height:520px){#end{gap:6px}#end img{display:none}#intro img{max-height:22vh;width:auto}#end p{font-size:18px}.podium svg{display:none}#intro .podium{display:none}.podium>span{padding:3px}#end b{font-size:54px}#go,#again{min-height:52px;margin-top:0}#intro{gap:8px}}
+/* Corporate editions */
+.wait body{visibility:hidden}
+.brand canvas,.brand #intro{background:linear-gradient(var(--wash),var(--wash)),var(--image,none) center/cover,var(--bg)}
+.brand #intro,.brand #end{justify-content:safe center;overflow:hidden auto;gap:min(14px,2vh);padding:14px 16px}
+.brand #intro>*,.brand #end>*{flex:none}
+.brand #intro>img{width:auto;max-width:min(260px,80%);max-height:min(120px,18vh)}.brand #end>img{width:auto;max-width:min(180px,60%);max-height:min(64px,11vh)}
+.brand #end b{font-size:min(84px,19vw)}.brand #end p{font-size:18px;text-wrap:balance}.brand #intro #rule{font-size:20px}
+.brand #go,.brand #again{margin-top:0;min-height:58px}
+#title{margin:0;font-size:min(34px,9vw);line-height:1.1;text-wrap:balance}
+#mark{position:absolute;left:8px;top:22px;width:52px;height:40px;object-fit:contain;padding:3px;border-radius:8px;background:#fff}
+#week{width:min(400px,100%);padding:12px 14px;border-radius:18px;background:#fff;color:var(--ink);font-size:16px;font-weight:600;line-height:1.35}
+#week h2{margin:0 0 4px;font-size:19px}#week p{margin:4px 0!important;font-size:inherit!important}#week strong{font-weight:800}
+#week a{display:inline-block;padding:6px 8px;color:inherit}#week .demo,#endDemo{font-size:13px!important}
+a.line{display:grid;place-items:center;text-decoration:none;text-align:center;font-size:17px;max-width:100%}
+#contact{color:inherit;padding:8px}
+.embed #who,.embed .podium,.embed #dare{display:none!important}
+.embed body,.embed #intro,.embed #end{touch-action:pan-y}.embed canvas,.embed header{touch-action:none}
 [hidden]{display:none!important}
 </style>
+<script>if (/[?&]brand=/.test(location.search)) document.documentElement.classList.add('wait');</script>
 </head>
 <body>
 <main id="game">
-  <header><div id="score">0</div><div id="tip">Κύκλωσε κόκκινες. Μαύρη μέσα = τέλος.</div><div id="rival" hidden></div>
+  <header><div id="score">0</div><div id="tip">Κύκλωσε κόκκινες. Μαύρη μέσα = τέλος.</div><div id="rival" hidden></div><img id="mark" alt="" hidden>
   <button id="sound" aria-label="Ήχος" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M17 9a4 4 0 0 1 0 6"/><path class="off" d="M17 9l4 6M21 9l-4 6"/></svg></button></header>
   <canvas id="view" role="img" aria-label="Κόκκινες μπάλες και κινούμενες μαύρες"></canvas>
-  <div id="end" hidden><img src="logo.svg" alt=""><p id="why"></p><b id="final"></b><p id="record"></p><button id="again">Πάμε ξανά</button><button class="line" id="dare">Προκάλεσε φίλο</button><button class="podium" id="podium2"></button></div>
-  <div id="intro"><img src="logo.svg" alt="Κύκλωσε" width="1116" height="660"><p id="rule">Κύκλωσε κόκκινες.<br>Μαύρη μέσα = τέλος.</p><button id="go">Πάμε</button><button class="line card" id="who"></button><button class="podium" id="podium1" hidden></button></div>
+  <div id="end" hidden><img src="logo.svg" alt=""><p id="why"></p><b id="final"></b><p id="record"></p><button id="again">Πάμε ξανά</button><button class="line" id="dare">Προκάλεσε φίλο</button><button class="podium" id="podium2"></button><p id="promo" hidden></p><a class="line" id="visit" target="_blank" rel="noopener" hidden></a><a id="contact" target="_blank" rel="noopener" hidden></a><p id="endDemo" hidden></p></div>
+  <div id="intro"><img src="logo.svg" alt="Κύκλωσε" width="1116" height="660"><h1 id="title" hidden></h1><p id="rule">Κύκλωσε κόκκινες.<br>Μαύρη μέσα = τέλος.</p><button id="go">Πάμε</button><section id="week" hidden></section><button class="line card" id="who"></button><button class="podium" id="podium1" hidden></button></div>
   <dialog id="panel" aria-labelledby="head"><h2 id="head">Κατάταξη</h2><button id="shut" aria-label="Κλείσιμο">×</button>
-    <label>Το όνομά σου<input id="name" maxlength="12" autocomplete="nickname" enterkeyhint="done" placeholder="π.χ. Νίκος"></label>
+    <label><span id="ask">Το όνομά σου</span><input id="name" maxlength="12" autocomplete="nickname" enterkeyhint="done" placeholder="π.χ. Νίκος"></label>
     <div id="faces" role="group" aria-label="Η μπάλα σου"></div>
     <p id="level"></p><ol id="table"></ol><p id="note" role="status"></p><button class="line" id="send">Προκάλεσε φίλο</button>
   </dialog>
 </main>
 <script src="engine.js?v=4"></script>
-<script src="players.js?v=4"></script>
+<script src="players.js?v=5"></script>
+<script src="brand.js?v=5"></script>
 <script>
-{
-const $ = id => document.getElementById(id), L = window.LOOP, P = window.PLAYERS, KEY = 'kyklose-1';
-const INK = '#1b1916', COLOUR = { red: '#dc2a20', black: '#1b1916', x2: '#1769e0', x3: '#8a1fb5', flip: '#0b8f86', bolt: '#fff' }, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+(async () => {
+const $ = id => document.getElementById(id), L = window.LOOP, P = window.PLAYERS;
+// The public game has no brand, and then nothing is fetched and nothing waits.
+const E = BRAND.read(location.search), C = E.id ? await BRAND.load(E.id, E.lang) : null, T = BRAND.TEXT[C?.lang || E.lang || 'el'];
+const NAME = C?.title || T.name, RULE = C?.ownBalls ? T.smiles : T.rule, KEY = 'kyklose-1' + (C ? '-' + C.id : '');
+const INK = '#1b1916', COLOUR = { red: '#dc2a20', black: '#1b1916', x2: '#1769e0', x3: '#8a1fb5', flip: '#0b8f86', bolt: '#fff', ...C?.colours.balls }, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const view = $('view'), pen = view.getContext('2d');
 
 // Storage may be missing or blocked; the game still works without it.
@@ -90,6 +112,44 @@ let store = { record: 0, sound: true, runs: [], met: {}, id: '', name: '', face:
 try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 store.id ||= Array.from(crypto.getRandomValues(new Uint8Array(8)), n => (n % 36).toString(36)).join('');
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+
+// Texts, colours and campaign details of this edition. The markup already holds the public Greek one.
+function dress() {
+  const root = document.documentElement, put = (id, text) => { $(id).textContent = text; $(id).hidden = !text; }, tag = (id, name, v) => $(id).setAttribute(name, v);
+  root.classList.toggle('embed', E.embed);
+  if (C || T !== BRAND.TEXT.el) {
+    root.lang = T === BRAND.TEXT.en ? 'en' : 'el'; document.title = C ? `${NAME} · ${C.name}` : NAME;
+    $('rule').replaceChildren(RULE[0], document.createElement('br'), RULE[1]); $('tip').textContent = RULE.join(' ');
+    for (const [id, key] of [['go', 'go'], ['again', 'again'], ['dare', 'dare'], ['send', 'dare'], ['head', 'board'], ['ask', 'yourName']]) $(id).textContent = T[key];
+    for (const [id, key] of [['sound', 'sound'], ['view', 'view'], ['shut', 'shut'], ['faces', 'yourBall']]) tag(id, 'aria-label', T[key]);
+    $('name').placeholder = T.example;
+  }
+  if (!C) return;
+  const k = C.colours, look = { '--bg': k.bg, '--ray': k.ray, '--veil': k.veil, '--wash': k.wash, '--frame': k.frame, '--on-frame': k.onFrame, '--main': k.main, '--on-main': k.onMain };
+  if (C.image) look['--image'] = `url("${new URL(C.image, location.href).href}")`;
+  for (const [name, v] of Object.entries(look)) root.style.setProperty(name, v);
+  root.classList.add('brand'); document.querySelector('meta[name=theme-color]').content = k.frame;
+  document.querySelector('link[rel=manifest]').remove(); // installing would open the public game
+  for (const img of document.querySelectorAll('#intro>img,#end>img')) { img.removeAttribute('width'); img.removeAttribute('height'); if (C.logo) { img.src = C.logo; img.alt = C.name; } }
+  if (C.logo) { $('mark').src = C.logo; $('mark').hidden = false; }
+  put('title', C.title); put('promo', C.message);
+  if (C.website) { $('visit').href = C.website; put('visit', T.visit(C.name)); }
+  const c = C.challenge;
+  if (!c) return;
+  const add = (kind, text, cls = '') => { if (!text) return; const e = document.createElement(kind); e.textContent = text; e.className = cls; $('week').append(e); return e; };
+  add('h2', c.title); add('p', c.description);
+  const prize = c.prize && add('p', c.prize); if (prize) { const b = document.createElement('strong'); b.textContent = T.prize; prize.replaceChildren(b, c.prize); }
+  add('p', BRAND.when(c, C.lang));
+  const terms = c.terms && add('a', T.terms); if (terms) { terms.href = c.terms; terms.target = '_blank'; terms.rel = 'noopener'; }
+  add('p', T.demo, 'demo'); put('endDemo', T.demo); // always on: scores come from the visitor's device
+  $('week').hidden = false;
+  if (c.contact) { $('contact').href = c.contact; put('contact', T.contact); }
+}
+dress(); document.documentElement.classList.remove('wait');
+
+// Tells the host page which height suits the frame. It carries no personal or score data.
+function measure() { if (E.embed && parent !== window) parent.postMessage({ type: 'kyklose:size', height: BRAND.height(innerWidth) }, '*'); }
+addEventListener('resize', measure); measure();
 
 let passed = new Set(), game, scale = 1, path = null, finger = null, playing = false, used = 0, still = 0, pops = [], words = [], slow = 0, rays = [], bits = [], shown = 0, last = 0, ended = 0, begun = 0, inLoop = 0, ticked = 0, lure = null, beat = 0;
 
@@ -103,7 +163,7 @@ function start() {
   game = L.newGame(Math.max(900, view.height / scale));
   path = null; pops = []; words = []; bits = []; rays = []; slow = 0; shown = 0; begun = 0;
   $('end').hidden = true; $('score').textContent = 0; passed = new Set(); chase();
-  $('tip').textContent = 'Κύκλωσε κόκκινες. Μαύρη μέσα = τέλος.'; hint(store.runs.length < 3);
+  $('tip').textContent = RULE.join(' '); hint(store.runs.length < 3);
 }
 
 // The first few runs show the rule where the score will be.
@@ -113,12 +173,12 @@ function hint(on) { $('tip').hidden = !on; $('score').hidden = on; document.quer
 function chase() {
   const next = P.above(game.score, store.rivals);
   $('rival').hidden = !next; document.querySelector('header').classList.toggle('race', !!next && !$('score').hidden);
-  if (next) $('rival').textContent = `Είσαι ${store.rivals.filter(r => r.score > game.score).length + 1}ος. Επόμενος: ${next.name} ${show(next.score)}`;
+  if (next) $('rival').textContent = T.next(store.rivals.filter(r => r.score > game.score).length + 1, next.name, show(next.score));
   if (!game.score) return;
   const beaten = store.rivals.filter(r => game.score > r.score && store.record <= r.score && !passed.has(r.id)).sort((a, b) => b.score - a.score);
   if (!beaten.length) return;
   beaten.forEach(r => passed.add(r.id));
-  words.push({ text: 'Πέρασες: ' + beaten[0].name, x: 500, y: game.height * .62, t: -.25, big: 84, tint: '#0b6f68' });
+  words.push({ text: T.passed + beaten[0].name, x: 500, y: game.height * .62, t: -.25, big: 84, tint: '#0b6f68' });
   [4, 6, 8].forEach((n, i) => bell(n, .3 + i * .09, .16));
 }
 
@@ -162,13 +222,13 @@ function close() {
   if (r.bolt) {
     const b = r.caught.find(d => d.kind === 'bolt');
     rays = blacks.map(to => ({ from: b, to, t: 0 })); slow = .6;
-    words.push({ text: 'ΚΕΡΑΥΝΟΣ!', x: 500, y: game.height * .3, t: -.05, big: 150, tint: '#b07a00' });
+    words.push({ text: T.bolt, x: 500, y: game.height * .3, t: -.05, big: 150, tint: '#b07a00' });
     tone(1900, 0, .3, .14, 'sawtooth', 140); for (let i = 0; i < 8; i++) bell(i, .12 + i * .04, .14);
   }
   hint(false); chase();
-  if (L.hunt(game)) meet('hunt', 'Οι μαύρες σε κυνηγάνε! Κλείσε γρήγορα.');
-  if (store.met.hunt && game.loops > 2 && game.dots.some(d => d.kind === 'flip')) meet('flip', 'Κλείσε όταν δείχνει ×10, όχι μαύρη!');
-  if (game.dots.some(d => d.kind === 'bolt')) meet('bolt', 'Ο κεραυνός κάνει τις μαύρες κόκκινες!');
+  if (L.hunt(game)) meet('hunt', T.hunt);
+  if (store.met.hunt && game.loops > 2 && game.dots.some(d => d.kind === 'flip')) meet('flip', T.flip);
+  if (game.dots.some(d => d.kind === 'bolt')) meet('bolt', C?.ownBalls ? T.boltSmiles : T.boltTip);
 }
 
 // Each special ball is explained once, the first time it appears.
@@ -177,16 +237,16 @@ function meet(kind, text) {
   store.met[kind] = 1; save(); $('tip').textContent = text; hint(true);
 }
 
-const show = n => Math.round(n).toLocaleString('el-GR');
+const show = n => Math.round(n).toLocaleString(T.locale);
 
 // Two or more big multipliers at once: the celebration grows with the real win.
 function jackpot(r, x, y) {
   const level = Math.min(4, Math.round(Math.log(r.times) / Math.log(3)));
-  words.push({ text: (level > 2 ? 'ΤΡΕΛΟ ' : '') + '×' + r.times, x: 500, y: game.height * .32, t: -.12, big: level > 2 ? (r.times > 99 ? 142 : 158) : 210, tint: COLOUR.x3 });
+  words.push({ text: (level > 2 ? T.crazy : '') + '×' + r.times, x: 500, y: game.height * .32, t: -.12, big: level > 2 ? (r.times > 99 ? 142 : 158) : 210, tint: COLOUR.x3 });
   slow = .35 + level * .12;
   for (let i = 0; i < (calm ? 0 : level * 9); i++) {
     const a = Math.random() * 6.28, v = 180 + Math.random() * 260;
-    bits.push({ x, y, dx: Math.cos(a) * v, dy: Math.sin(a) * v, t: 0, r: 8 + Math.random() * 14, c: ['#dc2a20', '#1769e0', '#8a1fb5', '#fff'][i % 4] });
+    bits.push({ x, y, dx: Math.cos(a) * v, dy: Math.sin(a) * v, t: 0, r: 8 + Math.random() * 14, c: [COLOUR.red, COLOUR.x2, COLOUR.x3, '#fff'][i % 4] });
   }
   for (let i = 0; i < level * 4; i++) bell(i % 10, .35 + i * .07, .16);
   [0, 2, 3].forEach(n => tone(step(n) / 2, .35, 1.1, .14, 'triangle'));
@@ -202,8 +262,8 @@ function lose(p, r) {
   setTimeout(() => {
     
     const real = r.caught.some(d => d.kind === 'black');
-    $('why').textContent = (real ? 'Έπιασες μαύρη!' : 'Το ×10 έγινε μαύρη!') + (r.worth > 8 ? ` Ο κύκλος άξιζε ${show(r.worth)}.` : ''); $('final').textContent = show(game.score);
-    $('record').textContent = fresh && old ? `Νέο ρεκόρ! Πριν ${show(old)}.` : fresh ? 'Το πρώτο σου ρεκόρ.' : `Ρεκόρ: ${show(old)}`;
+    $('why').textContent = (real ? T.black : T.turned) + (r.worth > 8 ? T.worth(show(r.worth)) : ''); $('final').textContent = show(game.score);
+    $('record').textContent = fresh && old ? T.fresh(show(old)) : fresh ? T.first : T.record(show(old));
     cards(); $('end').hidden = false; $('again').focus({ preventScroll: true });
   }, 750);
 }
@@ -247,14 +307,15 @@ function avatar(n) {
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#1b1916" stroke-width="4" stroke-linejoin="round"><circle cx="50" cy="56" r="38" fill="${c}"/>${dark ? '' : '<g stroke="none"><circle cx="37" cy="55" r="9" fill="#fff"/><circle cx="63" cy="55" r="9" fill="#fff"/><circle cx="38" cy="56" r="4.5" fill="#1b1916"/><circle cx="62" cy="56" r="4.5" fill="#1b1916"/></g>'}<path d="M36 71q14 13 28 0" fill="none" stroke-linecap="round"/>${hat}</g></svg>`;
 }
 
-const me = () => ({ id: store.id, name: store.name || 'Εσύ', face: store.face, score: store.record });
+const title = n => { const t = P.title(n); return T.titles ? { ...t, name: T.titles[t.i], next: t.next && { ...t.next, name: T.titles[t.i + 1] } } : t; };
+const me = () => ({ id: store.id, name: store.name || T.you, face: store.face, score: store.record });
 const place = () => P.table(me(), store.rivals).findIndex(r => r.me) + 1;
 function cards() {
-  const t = P.title(store.record);
+  const t = title(store.record);
   for (const id of ['who']) {
     const s = document.createElement('span'), small = document.createElement('small');
-    s.textContent = store.name || 'Φτιάξε τον παίκτη σου';
-    small.textContent = `${t.name} · ρεκόρ ${show(store.record)}` + (store.rivals.length ? ` · θέση ${place()}/${store.rivals.length + 1}` : '');
+    s.textContent = store.name || T.make;
+    small.textContent = T.small(t.name, show(store.record)) + (store.rivals.length ? T.place(place(), store.rivals.length + 1) : '');
     s.append(small); $(id).innerHTML = avatar(store.face); $(id).append(s);
   }
   $('dare').hidden = !store.record; podium();
@@ -265,38 +326,38 @@ function podium() {
   const all = P.table(me(), store.rivals).map((p, i) => ({ ...p, n: i + 1 })), mine = place();
   const three = mine <= 3 ? [0, 1, 2].map(i => all[i] || { n: i + 1 }) : [all[0], all[1], all[2], all[mine - 1]];
   for (const id of ['podium1', 'podium2']) {
-    $(id).setAttribute('aria-label', 'Κατάταξη. Είσαι στη θέση ' + mine);
+    $(id).setAttribute('aria-label', T.at(mine));
     $(id).replaceChildren(...three.map(p => {
       const box = document.createElement('span'), line = t => { const i = document.createElement('i'); i.textContent = t; return i; };
-      if (!p.name) { box.className = 'free'; box.append(line(p.n + 'ος'), line('Ελεύθερη'), line('θέση')); return box; }
+      if (!p.name) { box.className = 'free'; box.append(line(T.nth(p.n)), ...T.free.map(line)); return box; }
       if (p.me) box.className = 'me';
-      box.innerHTML = avatar(p.face); box.prepend(line(p.n + 'ος')); box.append(line(p.name), line(show(p.score))); return box;
+      box.innerHTML = avatar(p.face); box.prepend(line(T.nth(p.n))); box.append(line(p.name), line(show(p.score))); return box;
     }));
   }
   $('podium1').hidden = !store.rivals.length; $('podium2').hidden = !store.record;
 }
 
 function board() {
-  const t = P.title(store.record);
-  $('level').textContent = t.next ? `${t.name}. Ακόμα ${show(t.next.left)} για «${t.next.name}».` : `${t.name}. Δεν υπάρχει πιο πάνω.`;
+  const t = title(store.record);
+  $('level').textContent = T.level(t.name, t.next && show(t.next.left), t.next?.name);
   $('faces').replaceChildren(...HATS.map((_, i) => {
     const b = document.createElement('button'); b.innerHTML = avatar(i);
-    b.setAttribute('aria-label', 'Μπάλα ' + (i + 1)); b.setAttribute('aria-pressed', i === store.face);
+    b.setAttribute('aria-label', T.ball + ' ' + (i + 1)); b.setAttribute('aria-pressed', i === store.face);
     b.onclick = () => { store.face = i; save(); cards(); board(); $('faces').children[i].focus(); }; return b;
   }));
   $('table').replaceChildren(...P.table(me(), store.rivals).map((r, i) => {
     const li = document.createElement('li'), n = document.createElement('span'), pic = document.createElement('span'), who = document.createElement('span'), small = document.createElement('small'), b = document.createElement('b');
-    n.textContent = (i + 1) + 'ος'; pic.innerHTML = avatar(r.face); who.textContent = r.name; small.textContent = P.title(r.score).name; who.append(small); b.textContent = show(r.score);
+    n.textContent = T.nth(i + 1); pic.innerHTML = avatar(r.face); who.textContent = r.name; small.textContent = title(r.score).name; who.append(small); b.textContent = show(r.score);
     li.append(n, pic, who, b);
     if (r.me) li.className = 'me';
-    else { const x = document.createElement('button'); x.textContent = '×'; x.setAttribute('aria-label', 'Βγάλε από τη λίστα: ' + r.name); x.onclick = () => { store.rivals = store.rivals.filter(q => q.id !== r.id); save(); cards(); board(); $('shut').focus(); }; li.append(x); }
+    else { const x = document.createElement('button'); x.textContent = '×'; x.setAttribute('aria-label', T.drop + r.name); x.onclick = () => { store.rivals = store.rivals.filter(q => q.id !== r.id); save(); cards(); board(); $('shut').focus(); }; li.append(x); }
     return li;
   }), ...[1, 2, 3].slice(store.rivals.length + 1).map(i => {
     const li = document.createElement('li'), n = document.createElement('span'), gap = document.createElement('span'), t = document.createElement('span');
-    li.className = 'free'; n.textContent = i + 'ος'; t.textContent = 'Ελεύθερη θέση'; li.append(n, gap, t); return li;
+    li.className = 'free'; n.textContent = T.nth(i); t.textContent = T.free.join(' '); li.append(n, gap, t); return li;
   }));
   $('send').hidden = !store.record;
-  $('note').textContent = !store.record ? 'Παίξε έναν γύρο για να μπεις στην κατάταξη.' : store.rivals.length ? '' : 'Στείλε την πρόκληση στην παρέα. Όποιος στέλνει τη δική του φέρνει μαζί και όλη την κατάταξή του.';
+  $('note').textContent = !store.record ? T.playFirst : store.rivals.length ? '' : T.invite;
 }
 function open() { $('name').value = store.name; board(); if (!$('panel').open) $('panel').showModal(); }
 $('who').onclick = $('podium1').onclick = $('podium2').onclick = open;
@@ -307,12 +368,12 @@ $('name').onkeydown = e => { if (e.key === 'Enter') $('name').blur(); };
 
 // The challenge is a plain link that carries name, ball and record.
 async function dare() {
-  if (!store.name) { open(); $('note').textContent = 'Βάλε πρώτα το όνομά σου, για να ξέρουν ποιος τους προκαλεί.'; $('name').focus(); return; }
-  const url = P.link(me(), store.rivals), text = `Έκανα ${show(store.record)} στο Κύκλωσε. Πέρασέ με αν μπορείς!`;
-  if (navigator.share) { try { await navigator.share({ title: 'Κύκλωσε', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (!store.name) { open(); $('note').textContent = T.nameFirst; $('name').focus(); return; }
+  const url = P.link(me(), store.rivals, C ? '?brand=' + C.id + (E.lang ? '&lang=' + E.lang : '') : ''), text = T.share(show(store.record), NAME);
+  if (navigator.share) { try { await navigator.share({ title: NAME, text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   let done = true; try { await navigator.clipboard.writeText(text + ' ' + url); } catch { done = false; }
   if (!$('panel').open) open();
-  $('note').textContent = done ? 'Αντιγράφηκε. Κάν’ το επικόλληση σε όποιον θες.' : 'Δεν έγινε αντιγραφή. Άνοιξε το παιχνίδι στον browser του κινητού.';
+  $('note').textContent = done ? T.copied : T.notCopied;
 }
 $('dare').onclick = $('send').onclick = dare;
 
@@ -324,10 +385,10 @@ function arrive() {
   save(); cards(); if ($('panel').open) board();
   if (r.id === store.id) return;
   if (game) chase();
-  $('rule').textContent = `${r.name}: ${show(r.score)} πόντοι. Μπορείς παραπάνω;`;
+  $('rule').textContent = T.beat(r.name, show(r.score));
 }
-addEventListener('hashchange', arrive);
-save(); cards(); arrive();
+if (!E.embed) addEventListener('hashchange', arrive);
+save(); cards(); if (!E.embed) arrive();
 $('sound').setAttribute('aria-pressed', store.sound);
 $('sound').onclick = () => { store.sound = !store.sound; $('sound').setAttribute('aria-pressed', store.sound); save(); pluck(2); };
 
@@ -440,8 +501,8 @@ function demo(now) {
 
 new ResizeObserver(size).observe(view);
 size(); start(); requestAnimationFrame(t => { last = t; frame(t); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-}
+if (!E.embed && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
 </script>
 </body>
 </html>

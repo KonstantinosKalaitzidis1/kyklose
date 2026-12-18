@@ -11,15 +11,15 @@
 
   function title(score) {
     const i = TITLES.findLastIndex(([from]) => score >= from), next = TITLES[i + 1];
-    return { name: TITLES[i][1], next: next && { name: next[1], left: next[0] - score } };
+    return { i, name: TITLES[i][1], next: next && { name: next[1], left: next[0] - score } };
   }
 
   // The link carries the sender first and then the best of the others they know,
   // so one link in a group chat brings the whole table along.
-  const link = (me, rivals = []) => {
+  const link = (me, rivals = [], query = '') => {
     const q = new URLSearchParams({ id: me.id, n: me.name, f: me.face, s: me.score });
     for (const r of [...rivals].sort((a, b) => b.score - a.score).slice(0, SHARED)) q.append('r', [r.id, r.face, r.score, r.name].join('.'));
-    return HOME + '#' + q;
+    return HOME + query + '#' + q;
   };
 
   function player(id, n, f, s) {

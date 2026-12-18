@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Zoumelo: παράδειγμα ενσωμάτωσης</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fffdf7;color:#17352a;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+#notice{margin:0;padding:10px 16px;background:#17352a;color:#fff;font-size:15px;text-align:center}
+#notice a{color:#fff}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding-top:14px;padding-bottom:14px}
+.top img{height:46px;width:auto;margin-right:auto}
+.top a{color:inherit;text-decoration:none;font-weight:600;padding:8px 0}.top a:hover{text-decoration:underline}
+#shop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:24px 64px;align-items:center;padding-top:32px;padding-bottom:56px}
+h1{margin:0 0 14px;font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+h2{margin:0 0 10px;font-size:26px;line-height:1.2}
+#shop p{max-width:34em}
+.band{background:#e4f5ea;padding:40px 0}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 56px}
+.admin{padding-top:48px;padding-bottom:64px}
+pre{margin:14px 0;padding:18px;border-radius:12px;background:#17352a;color:#e4f5ea;font:14px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+button{font:700 16px system-ui,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:10px;background:#b83a06;color:#fff;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #1864ab;outline-offset:3px}
+@media (max-width:820px){#shop{grid-template-columns:minmax(0,1fr);padding-top:24px}}
+</style>
+</head>
+<body>
+<p id="notice"><span data-t="notice">Παράδειγμα ενσωμάτωσης. Η Zoumelo είναι φανταστική εταιρεία.</span> <a id="lang" href="?lang=en" hreflang="en">English</a></p>
+<header class="wrap top"><img src="brands/demo/logo.svg" alt="Zoumelo"><a href="#game" data-t="nav1">Παιχνίδι</a><a href="#terms" data-t="nav2">Όροι</a><a href="#contact" data-t="nav3">Επικοινωνία</a></header>
+<main>
+<section class="wrap" id="shop">
+  <div><h1 data-t="h1">Πιάσε πορτοκάλια στο διάλειμμα</h1>
+  <p data-t="p1">Κάθε εβδομάδα έχουμε νέα πρόκληση. Τράβα μια γραμμή γύρω από τα πορτοκάλια και κράτα έξω τις μαύρες μπάλες.</p>
+  <p data-t="p2">Παίζεις κατευθείαν εδώ, με το δάχτυλο ή το ποντίκι, χωρίς λογαριασμό.</p></div>
+  <div id="game"></div>
+</section>
+<div class="band"><div class="wrap two">
+  <section id="terms"><h2 data-t="termsH">Όροι συμμετοχής</h2><p data-t="termsP">Δείγμα σελίδας. Εδώ μπαίνουν οι όροι του πελάτη. Στην επίδειξη δεν γίνεται διαγωνισμός και δεν δίνονται δώρα.</p></section>
+  <section id="contact"><h2 data-t="contactH">Επικοινωνία</h2><p data-t="contactP">Δείγμα σελίδας. Εδώ μπαίνουν τα στοιχεία επικοινωνίας ή εξαργύρωσης του πελάτη.</p></section>
+</div></div>
+<section class="wrap admin"><h2 data-t="codeH">Ο κώδικας για το site σας</h2>
+  <p data-t="codeP">Αντιγράψτε τον στο σημείο της σελίδας όπου θέλετε το παιχνίδι. Είναι ο ίδιος κώδικας που τρέχει παραπάνω.</p>
+  <pre id="code" tabindex="0"></pre><button id="copy" data-t="copy">Αντιγραφή κώδικα</button> <span id="done" role="status"></span></section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), en = q.get('lang') === 'en';
+// preview.html?brand=client1 shows any other edition inside the same sample page.
+const brand = /^[a-z0-9][a-z0-9-]{0,31}$/.test(q.get('brand') ?? '') ? q.get('brand') : 'demo';
+const EN = {
+  notice: 'Integration example. Zoumelo is a fictional company.', nav1: 'Game', nav2: 'Terms', nav3: 'Contact', h1: 'Catch oranges on your break',
+  p1: 'There is a new challenge every week. Draw a line around the oranges and keep the black balls out.', p2: 'Play right here with a finger or a mouse. No account needed.',
+  termsH: 'Terms', termsP: 'Sample page. The client’s own terms go here. This demo runs no competition and awards no prizes.', contactH: 'Contact', contactP: 'Sample page. The client’s contact or redemption details go here.',
+  codeH: 'The code for your website', codeP: 'Paste it where the game should appear. It is the same code that runs above.', copy: 'Copy code' };
+if (en) { document.documentElement.lang = 'en'; document.title = 'Zoumelo: integration example'; for (const e of document.querySelectorAll('[data-t]')) e.textContent = EN[e.dataset.t]; $('lang').textContent = 'Ελληνικά'; $('lang').lang = 'el'; }
+$('lang').href = '?' + new URLSearchParams({ brand, lang: en ? 'el' : 'en' });
+
+const home = new URL('./', location.href).href;
+const frame = `<iframe id="kyklose-game"
+  src="${home}?brand=${brand}${en ? '&amp;lang=en' : ''}&amp;embed=true"
+  title="${en ? 'Game' : 'Παιχνίδι'}" loading="lazy"
+  sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+  style="display:block;width:100%;max-width:480px;height:auto;aspect-ratio:4/7;max-height:90vh;margin:0 auto;border:0;border-radius:16px"></iframe>`;
+const fit = `addEventListener('message', function (e) {
+  var f = document.getElementById('kyklose-game');
+  if (!f || e.source !== f.contentWindow || e.origin !== '${location.origin}') return;
+  if (!e.data || e.data.type !== 'kyklose:size' || !(e.data.height > 0)) return;
+  f.style.aspectRatio = 'auto';
+  f.style.height = e.data.height + 'px';
+});`;
+$('code').textContent = `${frame}\n\n<!-- ${en ? 'Optional: exact height' : 'Προαιρετικό: ακριβές ύψος'} -->\n<script>\n${fit}\n<\/script>`;
+// The page runs exactly what it shows.
+const run = document.createElement('script'); run.textContent = fit; document.body.append(run);
+$('game').innerHTML = frame;
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('code').textContent); $('done').textContent = en ? 'Copied.' : 'Αντιγράφηκε.'; }
+  catch { getSelection().selectAllChildren($('code')); $('done').textContent = en ? 'Selected. Copy it with your keyboard.' : 'Επιλέχθηκε. Αντιγράψτε το από το πληκτρολόγιο.'; }
+};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "Zoumelo",
+  "lang": "el",
+  "title": { "el": "Πιάσε τα πορτοκάλια", "en": "Catch the Oranges" },
+  "logo": "logo.svg",
+  "backgroundImage": "background.svg",
+  "colors": {
+    "primary": "#b83a06",
+    "secondary": "#17503d",
+    "background": "#9fdcbc",
+    "target": "#d9480f",
+    "x2": "#1864ab",
+    "x3": "#862e9c",
+    "x10": "#0b7285"
+  },
+  "message": { "el": "Στυμμένο σήμερα, στο ψυγείο σου αύριο.", "en": "Pressed today, in your fridge tomorrow." },
+  "website": "https://konstantinoskalaitzidis1.github.io/kyklose/preview.html",
+  "challenge": {
+    "title": { "el": "Η πρόκληση της εβδομάδας", "en": "Challenge of the week" },
+    "description": { "el": "Κάνε πάνω από 300 πόντους σε έναν γύρο.", "en": "Score over 300 points in one round." },
+    "prize": { "el": "ένα κιβώτιο χυμούς για το γραφείο", "en": "a crate of juice for the office" },
+    "weekly": true,
+    "start": "2026-12-14",
+    "end": "",
+    "terms": "https://konstantinoskalaitzidis1.github.io/kyklose/preview.html#terms",
+    "contact": "https://konstantinoskalaitzidis1.github.io/kyklose/preview.html#contact"
+  }
+}
