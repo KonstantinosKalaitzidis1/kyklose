@@ -1,0 +1,26 @@
+{
+  "name": "Kymaero",
+  "lang": "el",
+  "title": { "el": "Γέμισε την πτήση", "en": "Fill the Flight" },
+  "logo": "logo.svg",
+  "backgroundImage": "background.svg",
+  "colors": {
+    "primary": "#c2304f",
+    "secondary": "#3b2a5c",
+    "background": "#ffc9a3",
+    "target": "#c2304f",
+    "x2": "#0b6e78",
+    "x3": "#5f3dc4",
+    "x10": "#2b6b3f"
+  },
+  "message": { "el": "Επόμενη στάση: νησί. Εσύ διαλέγεις ποιο.", "en": "Next stop: an island. You pick which one." },
+  "website": "https://konstantinoskalaitzidis1.github.io/kyklose/preview.html?brand=airline",
+  "challenge": {
+    "title": { "el": "Η πτήση της εβδομάδας", "en": "Flight of the week" },
+    "description": { "el": "Μάζεψε πάνω από 500 πόντους σε έναν γύρο.", "en": "Score over 500 points in one round." },
+    "prize": { "el": "δύο εισιτήρια για νησί", "en": "two tickets to an island" },
+    "weekly": true,
+    "terms": "https://konstantinoskalaitzidis1.github.io/kyklose/preview.html?brand=airline#terms",
+    "contact": "https://konstantinoskalaitzidis1.github.io/kyklose/preview.html?brand=airline#contact"
+  }
+}

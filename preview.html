@@ -29,7 +29,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #1864ab;outline-offset:3p
 </head>
 <body>
 <p id="notice"><span data-t="notice">Παράδειγμα ενσωμάτωσης. Η Zoumelo είναι φανταστική εταιρεία.</span> <a id="lang" href="?lang=en" hreflang="en">English</a></p>
-<header class="wrap top"><img src="brands/demo/logo.svg" alt="Zoumelo"><a href="#game" data-t="nav1">Παιχνίδι</a><a href="#terms" data-t="nav2">Όροι</a><a href="#contact" data-t="nav3">Επικοινωνία</a></header>
+<header class="wrap top"><img src="brands/demo/logo.svg" alt="Zoumelo" id="logo"><a href="#game" data-t="nav1">Παιχνίδι</a><a href="#terms" data-t="nav2">Όροι</a><a href="#contact" data-t="nav3">Επικοινωνία</a></header>
 <main>
 <section class="wrap" id="shop">
   <div><h1 data-t="h1">Πιάσε πορτοκάλια στο διάλειμμα</h1>
@@ -45,8 +45,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #1864ab;outline-offset:3p
   <p data-t="codeP">Αντιγράψτε τον στο σημείο της σελίδας όπου θέλετε το παιχνίδι. Είναι ο ίδιος κώδικας που τρέχει παραπάνω.</p>
   <pre id="code" tabindex="0"></pre><button id="copy" data-t="copy">Αντιγραφή κώδικα</button> <span id="done" role="status"></span></section>
 </main>
+<script src="brand.js?v=5"></script>
 <script>
-{
+(async () => {
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), en = q.get('lang') === 'en';
 // preview.html?brand=client1 shows any other edition inside the same sample page.
 const brand = /^[a-z0-9][a-z0-9-]{0,31}$/.test(q.get('brand') ?? '') ? q.get('brand') : 'demo';
@@ -56,6 +57,17 @@ const EN = {
   termsH: 'Terms', termsP: 'Sample page. The client’s own terms go here. This demo runs no competition and awards no prizes.', contactH: 'Contact', contactP: 'Sample page. The client’s contact or redemption details go here.',
   codeH: 'The code for your website', codeP: 'Paste it where the game should appear. It is the same code that runs above.', copy: 'Copy code' };
 if (en) { document.documentElement.lang = 'en'; document.title = 'Zoumelo: integration example'; for (const e of document.querySelectorAll('[data-t]')) e.textContent = EN[e.dataset.t]; $('lang').textContent = 'Ελληνικά'; $('lang').lang = 'el'; }
+// Any other edition dresses the page with its own logo, colours and texts.
+const C = brand === 'demo' ? null : await BRAND.load(brand, en ? 'en' : '');
+if (C) {
+  const text = (key, v) => { document.querySelector(`[data-t=${key}]`).textContent = v; }, k = C.colours;
+  document.title = C.name + (en ? ': integration example' : ': παράδειγμα ενσωμάτωσης');
+  text('notice', brand === 'airline' ? (en ? 'Integration example. Kymaero is a fictional airline.' : 'Παράδειγμα ενσωμάτωσης. Η Kymaero είναι φανταστική αεροπορική.') : en ? 'Integration example.' : 'Παράδειγμα ενσωμάτωσης.');
+  text('h1', C.message || C.title || C.name);
+  text('p1', en ? 'There is a new challenge every week. Draw a line around the smiles and keep the black balls out.' : 'Κάθε εβδομάδα έχουμε νέα πρόκληση. Τράβα μια γραμμή γύρω από τα χαμόγελα και κράτα έξω τις μαύρες μπάλες.');
+  $('logo').hidden = !C.logo; $('logo').src = C.logo; $('logo').alt = C.name;
+  const css = document.createElement('style'); css.textContent = `body{color:#1b1916}#notice{background:${k.frame};color:${k.onFrame}}#notice a{color:inherit}.band{background:${k.bg}40}button{background:${k.main};color:${k.onMain}}`; document.head.append(css);
+}
 $('lang').href = '?' + new URLSearchParams({ brand, lang: en ? 'el' : 'en' });
 
 const home = new URL('./', location.href).href;
@@ -79,7 +91,7 @@ $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('code').textContent); $('done').textContent = en ? 'Copied.' : 'Αντιγράφηκε.'; }
   catch { getSelection().selectAllChildren($('code')); $('done').textContent = en ? 'Selected. Copy it with your keyboard.' : 'Επιλέχθηκε. Αντιγράψτε το από το πληκτρολόγιο.'; }
 };
-}
+})();
 </script>
 </body>
 </html>

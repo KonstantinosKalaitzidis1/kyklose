@@ -8,7 +8,8 @@ One game, many editions. The rules live in `engine.js` and are the same for ever
 | Corporate edition | `…/kyklose/?brand=demo` |
 | Inside a website | `…/kyklose/?brand=demo&embed=true` |
 | Force a language | add `&lang=el` or `&lang=en` |
-| Sample host page | `…/kyklose/preview.html` (or `preview.html?brand=client1`) |
+| Sample host page | `…/kyklose/preview.html` (or `preview.html?brand=client1`, which takes that edition's logo, colours and texts) |
+| Second example | `…/kyklose/?brand=airline`, a fictional airline |
 
 ## Add a client
 
